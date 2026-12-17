@@ -1,0 +1,210 @@
+<div id="muda-calc" class="mc">
+    <style>
+        #muda-calc {
+            max-width: 440px;
+            margin: auto;
+            padding: 22px;
+            border-radius: 22px;
+            color: #eaf7ff;
+            background: #111827;
+            font-family: system-ui, sans-serif
+        }
+
+        #muda-calc h2 {
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 0 6px
+        }
+
+        #muda-calc .sub {
+            color: #94a3b8;
+            font-size: 13px;
+            margin: 0 0 18px
+        }
+
+        #muda-calc label {
+            display: block;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin: 12px 0 5px
+        }
+
+        #muda-calc input,
+        #muda-calc select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #64748b;
+            border-radius: 10px;
+            background: #1e293b;
+            color: white;
+            font-size: 16px
+        }
+
+        #muda-calc button {
+            cursor: pointer;
+            border: 0;
+            border-radius: 12px;
+            padding: 13px;
+            font-weight: 700
+        }
+
+        #muda-calc .go {
+            background: #facc15;
+            color: #1c1917;
+            width: 100%;
+            margin-top: 18px
+        }
+
+        #muda-calc .panel {
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 14px;
+            padding: 17px;
+            margin-top: 18px
+        }
+
+        #muda-calc .panel h3 {
+            margin: 0 0 12px;
+            font-size: 17px;
+            color: #67e8f9
+        }
+
+        #muda-calc .panel p {
+            line-height: 1.6
+        }
+
+        #muda-calc .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px
+        }
+
+        #muda-calc .actions button {
+            background: #38bdf8;
+            color: #082f49;
+            flex: 1;
+            min-width: 100px
+        }
+
+        #muda-calc .actions .secondary {
+            background: #334155;
+            color: #fff
+        }
+
+        #muda-calc .answer {
+            font-size: 30px;
+            font-weight: 800;
+            color: #facc15;
+            overflow-wrap: anywhere
+        }
+
+        #muda-calc .bar {
+            height: 10px;
+            background: #334155;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0
+        }
+
+        #muda-calc .fill {
+            height: 100%;
+            background: #22d3ee;
+            width: 0%;
+            transition: width .3s
+        }
+
+        #muda-calc [hidden] {
+            display: none !important
+        }
+
+        #muda-calc .error {
+            color: #fda4af
+        }
+    </style>
+    <h2>🧪 世界一面倒くさい電卓</h2>
+    <p class="sub">無駄技術研究所｜計算するだけなのに審査が必要です。</p>
+    <form id="mc-form">
+        <label for="mc-a">最初の数字</label>
+        <input id="mc-a" type="number" step="any" value="2" required>
+        <label for="mc-op">演算の種類</label>
+        <select id="mc-op">
+            <option value="+">＋ 足し算</option>
+            <option value="-">－ 引き算</option>
+            <option value="*">× 掛け算</option>
+            <option value="/">÷ 割り算</option>
+        </select>
+        <label for="mc-b">次の数字</label>
+        <input id="mc-b" type="number" step="any" value="2" required>
+        <button class="go" type="submit">計算する（たぶん）</button>
+    </form>
+    <section class="panel" id="mc-panel" aria-live="polite" hidden>
+        <h3 id="mc-title"></h3>
+        <p id="mc-text"></p>
+        <div class="bar" id="mc-bar" hidden>
+            <div class="fill" id="mc-fill"></div>
+        </div>
+        <div class="actions" id="mc-actions"></div>
+    </section>
+    <script>
+        (() => {
+            const root = document.getElementById('muda-calc');
+            const get = id => root.querySelector('#' + id);
+            const form = get('mc-form'), panel = get('mc-panel'), title = get('mc-title'), text = get('mc-text'), actions = get('mc-actions'), bar = get('mc-bar'), fill = get('mc-fill');
+            let result = 0, stage = 0, approval = 0;
+            function button(label, fn, secondary = false) {
+                const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+                if (secondary) b.className = 'secondary';
+                b.addEventListener('click', fn); actions.appendChild(b);
+            }
+            function show(h, p) {
+                panel.hidden = false; title.textContent = h; text.textContent = p; actions.replaceChildren(); bar.hidden = true;
+            }
+            function next() {
+                stage++;
+                if (stage === 1) {
+                    show('📜 第1関門：利用規約', '以下の規約に同意してください。「当研究所は計算に対して過剰な情熱を持っています。」');
+                    button('同意してしまう', next);
+                    button('同意しない', () => show('申請却下', '規約に同意しない場合、電卓は働きません。'), 'secondary');
+                    button('やっぱり同意する', next);
+                } else if (stage === 2) {
+                    show('🕵️ 第2関門：目的審査', 'なぜ、このような計算をする必要があるのですか？');
+                    button('仕事のため', next); button('人生のため', next); button('なんとなく', next);
+                } else if (stage === 3) {
+                    show('🧠 第3関門：AI面接', 'あなたは本当に答えを知る覚悟がありますか？');
+                    button('あります！', next);
+                    button('少し不安です', () => { show('🤖 AIからのお言葉', '不安でも大丈夫。それが計算というものです。'); button('覚悟を決める', next); });
+                } else if (stage === 4) {
+                    approval = 0; show('🏢 第4関門：稟議', 'この計算には3名の承認が必要です。現在0/3名。');
+                    button('承認印をもらう', () => {
+                        approval++; text.textContent = `現在 ${approval}/3 名が承認しました。`;
+                        if (approval === 3) { show('🎉 稟議通過！', 'おめでとうございます。ついに計算できます。'); button('計算結果を審査する', next); }
+                    });
+                } else if (stage === 5) {
+                    show('⚙️ 最終関門：謎の進捗確認', '恐ろしく複雑な計算をしているふりをしています。');
+                    bar.hidden = false; fill.style.width = '0%';
+                    let progress = 0;
+                    function advance() { progress = Math.min(100, progress + 20); fill.style.width = progress + '%'; if (progress === 100) { show('✅ 審査完了', 'ようやく結果を表示する許可が下りました。'); button('答えを見る', next); } else { text.textContent = `計算準備率 ${progress}%（まだ実際には計算していません）`; } }
+                    button('進捗をすすめる', advance);
+                } else {
+                    show('🎊 計算成功！', 'おめでとうございます！審査をすべて通過しました。');
+                    const ans = document.createElement('p'); ans.className = 'answer'; ans.textContent = Number.parseFloat(result.toPrecision(12)).toString(); text.after(ans);
+                    const note = document.createElement('p'); note.textContent = '普通の電卓なら一瞬でした。'; ans.after(note);
+                    button('もう一度苦しむ', () => { ans.remove(); note.remove(); panel.hidden = true; });
+                }
+            }
+            form.addEventListener('submit', e => {
+                e.preventDefault();
+                panel.querySelectorAll('.answer').forEach(x => x.remove());
+                const a = Number(get('mc-a').value), b = Number(get('mc-b').value), op = get('mc-op').value;
+                if (!get('mc-a').value || !get('mc-b').value || !Number.isFinite(a) || !Number.isFinite(b)) {
+                    show('入力エラー', '有限の数字を2つ入力してください。'); return;
+                }
+                if (op === '/' && b === 0) { show('🚨 数学警察', '0で割ることはできません。これは研究所でも許可できません。'); return; }
+                result = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b;
+                if (!Number.isFinite(result)) { show('計算エラー', '結果が大きすぎます。もっと小さな数字を入力してください。'); return; }
+                stage = 0; next();
+            });
+        })();
+    </script>
+</div>
